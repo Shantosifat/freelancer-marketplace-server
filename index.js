@@ -10,7 +10,8 @@ app.use(cors());
 app.use(express.json());
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.voiu8lb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+
+// Create MongoClient
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
@@ -18,28 +19,23 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   },
 });
+
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
     const taskCollection = client.db("taskdb").collection("task");
     const usersCollection = client.db("coffeedb").collection("users");
 
-    // find data
+    // ✅ GET all tasks (optional email filter)
     app.get("/addTask", async (req, res) => {
-      const result = await taskCollection.find().toArray();
+      const email = req.query.email;
+      const query = email ? { email } : {};
+      const result = await taskCollection.find(query).toArray();
       res.send(result);
     });
 
-    // get single task by ID
-    // app.get("/addTask/:id", async (req, res) => {
-    //   const id = req.params.id;
-    //   const query = { _id: new ObjectId(id) };
-    //   const result = await taskCollection.findOne(query);
-    //   res.send(result);
-    // });
-
+    // ✅ GET single task
     app.get("/addTask/:id", async (req, res) => {
       const id = req.params.id;
       try {
@@ -54,16 +50,15 @@ async function run() {
       }
     });
 
-    // create data
-
+    // ✅ CREATE new task
     app.post("/addTask", async (req, res) => {
       const newTask = req.body;
-      console.log(newTask);
+      console.log("New Task:", newTask);
       const result = await taskCollection.insertOne(newTask);
       res.send(result);
     });
 
-    // update data
+    // ✅ UPDATE task
     app.put("/addTask/:id", async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
@@ -80,7 +75,7 @@ async function run() {
       res.send(result);
     });
 
-    // delete data
+    // ✅ DELETE task
     app.delete("/addTask/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
@@ -88,35 +83,51 @@ async function run() {
       res.send(result);
     });
 
-    // User related API
-
+    // ✅ USERS collection
     app.get("/users", async (req, res) => {
       const result = await usersCollection.find().toArray();
       res.send(result);
     });
+
     app.post("/users", async (req, res) => {
       const userProfile = req.body;
-      console.log(userProfile);
+      console.log("New User:", userProfile);
       const result = await usersCollection.insertOne(userProfile);
       res.send(result);
     });
 
-    // Send a ping to confirm a successful connection
+    // ✅ FEATURED: Get 6 tasks sorted by closest deadline
+    app.get("/recentTasks", async (req, res) => {
+      try {
+        const tasks = await taskCollection
+          .find()
+          .sort({ deadline: 1 }) // Ascending = soonest first
+          .limit(6)
+          .toArray();
+
+        res.send(tasks);
+      } catch (error) {
+        console.error("Error fetching recent tasks:", error);
+        res.status(500).send({ error: "Failed to fetch recent tasks" });
+      }
+    });
+
+    // ✅ MongoDB connection confirmation
     await client.db("admin").command({ ping: 1 });
-    console.log(
-      "Pinged your deployment. You successfully connected to MongoDB!"
-    );
+    console.log("✅ Connected to MongoDB successfully");
   } finally {
-    // Ensures that the client will close when you finish/error
-    // await client.close();
+    // Don't close the client so server keeps running
   }
 }
+
 run().catch(console.dir);
 
+// Root route
 app.get("/", (req, res) => {
-  res.send("My CRUD Assignment");
+  res.send("🎯 Task Management Server is Running!");
 });
 
+// Start server
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+  console.log(`🚀 Server listening at http://localhost:${port}`);
 });
