@@ -1,16 +1,15 @@
 const express = require("express");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const cors = require("cors");
 require("dotenv").config();
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(cors())
-app.use(express.json())
+app.use(cors());
+app.use(express.json());
 
-const uri =
-  `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.voiu8lb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.voiu8lb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
   serverApi: {
@@ -27,19 +26,51 @@ async function run() {
     const taskCollection = client.db("taskdb").collection("task");
 
     // find data
-    app.get('/addTask', async(req,res)=>{
-        const result = await taskCollection.find().toArray()
-        res.send(result)
-    })
+    app.get("/addTask", async (req, res) => {
+      const result = await taskCollection.find().toArray();
+      res.send(result);
+    });
+
+    // get single task by ID
+    // app.get("/addTask/:id", async (req, res) => {
+    //   const id = req.params.id;
+    //   const query = { _id: new ObjectId(id) };
+    //   const result = await taskCollection.findOne(query);
+    //   res.send(result);
+    // });
+
+    app.get("/addTask/:id", async (req, res) => {
+      const id = req.params.id;
+      try {
+        const query = { _id: new ObjectId(id) };
+        const task = await taskCollection.findOne(query);
+        if (!task) {
+          return res.status(404).send({ message: "Task not found" });
+        }
+        res.send(task);
+      } catch (error) {
+        res.status(500).send({ message: "Error fetching task", error });
+      }
+    });
 
     // create data
 
-    app.post('/addTask', async(req,res)=>{
-        const newTask = req.body;
-        console.log(newTask);
-        const result = await taskCollection.insertOne(newTask);
-        res.send(result)
-    })
+    app.post("/addTask", async (req, res) => {
+      const newTask = req.body;
+      console.log(newTask);
+      const result = await taskCollection.insertOne(newTask);
+      res.send(result);
+    });
+
+    // dlt data
+    app.delete("/addTask/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await taskCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
