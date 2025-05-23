@@ -24,6 +24,7 @@ async function run() {
     await client.connect();
 
     const taskCollection = client.db("taskdb").collection("task");
+    const usersCollection = client.db("coffeedb").collection("users");
 
     // find data
     app.get("/addTask", async (req, res) => {
@@ -79,11 +80,24 @@ async function run() {
       res.send(result);
     });
 
-    // dlt data
+    // delete data
     app.delete("/addTask/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await taskCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    // User related API
+
+    app.get("/users", async (req, res) => {
+      const result = await usersCollection.find().toArray();
+      res.send(result);
+    });
+    app.post("/users", async (req, res) => {
+      const userProfile = req.body;
+      console.log(userProfile);
+      const result = await usersCollection.insertOne(userProfile);
       res.send(result);
     });
 
