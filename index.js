@@ -62,6 +62,23 @@ async function run() {
       res.send(result);
     });
 
+    // update data
+    app.put("/addTask/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updatedData = req.body;
+      const updatedDoc = {
+        $set: updatedData,
+      };
+      const result = await taskCollection.updateOne(
+        filter,
+        updatedDoc,
+        options
+      );
+      res.send(result);
+    });
+
     // dlt data
     app.delete("/addTask/:id", async (req, res) => {
       const id = req.params.id;
@@ -70,7 +87,6 @@ async function run() {
       res.send(result);
     });
 
-    
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
