@@ -101,7 +101,7 @@ async function run() {
       try {
         const tasks = await taskCollection
           .find()
-          .sort({ deadline: 1 }) // Ascending = soonest first
+          .sort({ deadline: 1 }) 
           .limit(6)
           .toArray();
 
@@ -116,18 +116,18 @@ async function run() {
     await client.db("admin").command({ ping: 1 });
     console.log("✅ Connected to MongoDB successfully");
   } finally {
-    // Don't close the client so server keeps running
+
   }
 }
 
 run().catch(console.dir);
 
-// Root route
+
 app.get("/", (req, res) => {
   res.send("🎯 Task Management Server is Running!");
 });
 
-// Start server
+
 app.listen(port, () => {
   console.log(`🚀 Server listening at http://localhost:${port}`);
 });
