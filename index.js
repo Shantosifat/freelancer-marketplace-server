@@ -35,6 +35,12 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/addTask", async (req, res) => {
+      const email = req.query.email;
+      const tasks = await taskCollection.find({ userEmail: email }).toArray();
+      res.send(tasks);
+    });
+
     // ✅ GET single task
     app.get("/addTask/:id", async (req, res) => {
       const id = req.params.id;
@@ -101,7 +107,7 @@ async function run() {
       try {
         const tasks = await taskCollection
           .find()
-          .sort({ deadline: 1 }) 
+          .sort({ deadline: 1 })
           .limit(6)
           .toArray();
 
@@ -116,17 +122,14 @@ async function run() {
     await client.db("admin").command({ ping: 1 });
     console.log("✅ Connected to MongoDB successfully");
   } finally {
-
   }
 }
 
 run().catch(console.dir);
 
-
 app.get("/", (req, res) => {
   res.send("🎯 Task Management Server is Running!");
 });
-
 
 app.listen(port, () => {
   console.log(`🚀 Server listening at http://localhost:${port}`);
