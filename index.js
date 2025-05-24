@@ -22,7 +22,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    await client.connect();
+   
 
     const taskCollection = client.db("taskdb").collection("task");
     const usersCollection = client.db("coffeedb").collection("users");
@@ -35,11 +35,11 @@ async function run() {
       res.send(result);
     });
 
-    app.get("/addTask", async (req, res) => {
-      const email = req.query.email;
-      const tasks = await taskCollection.find({ userEmail: email }).toArray();
-      res.send(tasks);
-    });
+    // app.get("/addTask", async (req, res) => {
+    //   const email = req.query.email;
+    //   const tasks = await taskCollection.find({ userEmail: email }).toArray();
+    //   res.send(tasks);
+    // });
 
     // ✅ GET single task
     app.get("/addTask/:id", async (req, res) => {
@@ -118,9 +118,7 @@ async function run() {
       }
     });
 
-    // ✅ MongoDB connection confirmation
-    await client.db("admin").command({ ping: 1 });
-    console.log("✅ Connected to MongoDB successfully");
+    
   } finally {
   }
 }
